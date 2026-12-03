@@ -140,8 +140,9 @@
             showMosaic: true,
             // Random mosaic: records matching this query (used when mosaicRecords is empty)
             mosaicQuery: "-cl_status.key:obsolete",
-            // Curated mosaic: list of {uuid, link}. An empty link opens the record page.
+            // Curated mosaic: list of {uuid, link, tooltip}. An empty link opens the record page.
             // Only links inside the application (starting with #/) are allowed.
+            // The tooltip is a translation key or text, the record title if empty.
             mosaicRecords: [],
             // Mosaic layout: "gallery" (full width, mixed sizes) or "grid" (same size tiles, max 4 per row)
             mosaicLayout: "gallery",

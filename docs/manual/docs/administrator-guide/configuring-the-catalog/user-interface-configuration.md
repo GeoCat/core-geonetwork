@@ -68,6 +68,7 @@ To add a new configuration, such as for a sub-portal (see [Portal configuration]
 -   **Overview mosaic records**: List of records to always display in the mosaic, instead of random ones. For each entry, set:
     -   **UUID**: the identifier of the record. The first overview of the record is used as image.
     -   **Link** (optional): the page to open when clicking the image. If empty, the record page is opened. The link must start with `#/` and opens a page of the catalog in the user language, for example `#/search?any=land%20cover` for a pre-filtered search. Other links (eg. full URLs) are ignored and the record page is opened instead.
+    -   **Tooltip** (optional): the text displayed when hovering the image. If empty, the record title is used. To display it in the user language, set a translation key and add its translations in [Languages and translations](languages-and-translations.md), for example `home-mosaic-landcover`. A text that is not a translation key is displayed as is in all languages.
 
     Use the arrows to change the order of the images.
 

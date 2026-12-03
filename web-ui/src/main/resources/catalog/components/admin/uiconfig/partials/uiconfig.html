@@ -346,6 +346,13 @@
                             data-ng-pattern="/^#\//"
                             data-ng-model-options="{allowInvalid: true}"
                           />
+                          <input
+                            type="text"
+                            class="form-control"
+                            id="ui-mosaicRecords-tooltip-{{$index}}"
+                            placeholder="{{'ui-mosaicRecords-tooltip' | translate}}"
+                            data-ng-model="opt.tooltip"
+                          />
                         </td>
                         <td class="w-30-px">
                           <a
@@ -378,7 +385,7 @@
                           <a
                             class="btn btn-default"
                             title="{{'add' | translate}}"
-                            data-ng-click="addItem(mCfg[key], {'uuid': '', 'link': ''})"
+                            data-ng-click="addItem(mCfg[key], {'uuid': '', 'link': '', 'tooltip': ''})"
                           >
                             <i class="fa fa-fw fa-plus"></i>
                             <span translate="">add</span>

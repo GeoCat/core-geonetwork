@@ -10,7 +10,7 @@
     class="gn-mosaic-tile"
     data-tile-id="{{t.id}}"
   >
-    <a data-ng-href="{{t.link}}" title="{{t.title}}">
+    <a data-ng-href="{{t.link}}" title="{{tooltip(t)}}">
       <img
         data-ng-src="{{t.image.data || (t.image.url | thumbnailUrlSize: imageSize)}}"
         alt="{{t.title}}"
@@ -22,7 +22,7 @@
       <a
         data-ng-repeat="t in tiles | limitTo: limit"
         data-ng-href="{{t.link}}"
-        title="{{t.title}}"
+        title="{{tooltip(t)}}"
         class="gn-mosaic-tile"
         data-tile-id="{{t.id}}"
       >

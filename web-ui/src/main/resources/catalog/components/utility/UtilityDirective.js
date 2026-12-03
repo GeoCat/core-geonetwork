@@ -112,8 +112,9 @@
 
   module.directive("gnRecordMosaic", [
     "$http",
+    "$translate",
     "gnLangs",
-    function ($http, gnLangs) {
+    function ($http, $translate, gnLangs) {
       return {
         restrict: "A",
         replace: true,
@@ -122,7 +123,7 @@
           // Records already loaded (eg. related records in the record view):
           // all their overviews are displayed, without links.
           records: "=",
-          // Curated list of {uuid, link}. When not empty, query is ignored.
+          // Curated list of {uuid, link, tooltip}. When not empty, query is ignored.
           items: "=?",
           // Home page layout: "gallery" (default) or "grid"
           layout: "@",
@@ -134,6 +135,12 @@
         link: function (scope, element, attrs) {
           scope.images = [];
           scope.imageSize = parseInt(attrs.imagesize) || 300;
+
+          // Tooltip of a tile: the configured tooltip (translation key, or text
+          // if not translated) or the record title.
+          scope.tooltip = function (t) {
+            return t.tooltip ? $translate.instant(t.tooltip) : t.title;
+          };
 
           function getOverview(h) {
             return (
@@ -196,6 +203,7 @@
                 id: tiles.length,
                 image: overview,
                 title: title["lang" + gnLangs.current] || title.default,
+                tooltip: item.tooltip && item.tooltip.trim(),
                 link: link
               });
             });
@@ -247,7 +255,7 @@
               return i && i.uuid && i.uuid.trim();
             })
             .map(function (i) {
-              return { uuid: i.uuid.trim(), link: i.link };
+              return { uuid: i.uuid.trim(), link: i.link, tooltip: i.tooltip };
             });
 
           // configured records
