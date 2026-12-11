@@ -52,9 +52,10 @@ Providing the following information:
     -   *Remote authentication*: Credentials to connect to the ArcSDE server.
 
 -   **Configure response processing for arcsde**
-    -   *Validate records before import*: Defines the criteria to reject metadata that is invalid according to XML structure (XSD) and validation rules (schematron).
+    -   *Validate records before import*: Defines the criteria to reject metadata that is invalid according to XML structure (XSD) and validation rules (schematron). See [Validation of harvested records](index.md#validation-of-harvested-records).
         -   Accept all metadata without validation.
-        -   Accept metadata that are XSD valid.
-        -   Accept metadata that are XSD and schematron valid.
+        -   Validate and accept metadata that are XSD valid.
+        -   Validate and accept metadata that are XSD and schematron valid.
+        -   Validate and accept all metadata: invalid records are not rejected, and their validation status is stored.
  
 -   **Privileges** - Assign privileges to harvested metadata.

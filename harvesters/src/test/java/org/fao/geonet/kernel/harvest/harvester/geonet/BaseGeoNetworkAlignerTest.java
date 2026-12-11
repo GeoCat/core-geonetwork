@@ -63,7 +63,7 @@ import org.fao.geonet.domain.userfeedback.RatingsSetting;
 import org.fao.geonet.kernel.AccessManager;
 import org.fao.geonet.kernel.DataManager;
 import org.fao.geonet.kernel.HarvestValidationEnum;
-import org.fao.geonet.kernel.SchemaManager;
+import org.fao.geonet.kernel.datamanager.IMetadataValidator;
 import org.fao.geonet.kernel.datamanager.IMetadataIndexer;
 import org.fao.geonet.kernel.datamanager.IMetadataManager;
 import org.fao.geonet.kernel.datamanager.IMetadataOperations;
@@ -247,8 +247,7 @@ public class BaseGeoNetworkAlignerTest {
         givenACollidingRecordWithOverridePolicy();
         givenARetrievableMef();
         params.setValidate(HarvestValidationEnum.XSDVALIDATION);
-        when(context.getBean(SchemaManager.class)).thenReturn(mock(SchemaManager.class));
-        doThrow(new Exception("invalid")).when(dataMan).validate(any(), any(Element.class));
+        givenAValidationThatFails();
 
         aligner.align(remoteRecords(), new ArrayList<>());
 
@@ -266,8 +265,7 @@ public class BaseGeoNetworkAlignerTest {
         when(settingManager.getValue(Settings.SYSTEM_LOCALRATING_ENABLE)).thenReturn(RatingsSetting.BASIC);
         when(metadataUtils.getMetadataId(UUID)).thenReturn(null);
         params.setValidate(HarvestValidationEnum.XSDVALIDATION);
-        when(context.getBean(SchemaManager.class)).thenReturn(mock(SchemaManager.class));
-        doThrow(new Exception("invalid")).when(dataMan).validate(any(), any(Element.class));
+        givenAValidationThatFails();
 
         aligner.align(remoteRecords(), new ArrayList<>());
 
@@ -330,5 +328,12 @@ public class BaseGeoNetworkAlignerTest {
         } catch (InvocationTargetException e) {
             throw e.getCause();
         }
+    }
+
+    private void givenAValidationThatFails() {
+        IMetadataValidator metadataValidator = mock(IMetadataValidator.class);
+        when(metadataValidator.validateExternalMetadataStatus(any(), any(), any(), any()))
+            .thenThrow(new IllegalStateException("invalid metadata"));
+        when(context.getBean(IMetadataValidator.class)).thenReturn(metadataValidator);
     }
 }

@@ -1,5 +1,5 @@
 //=============================================================================
-//===    Copyright (C) 2001-2025 Food and Agriculture Organization of the
+//===    Copyright (C) 2001-2026 Food and Agriculture Organization of the
 //===    United Nations (FAO-UN), United Nations World Food Programme (WFP)
 //===    and United Nations Environment Programme (UNEP)
 //===
@@ -40,6 +40,7 @@ import org.fao.geonet.kernel.datamanager.IMetadataUtils;
 import org.fao.geonet.kernel.harvest.AbstractAligner;
 import org.fao.geonet.kernel.harvest.harvester.CategoryMapper;
 import org.fao.geonet.kernel.harvest.harvester.HarvestResult;
+import org.fao.geonet.kernel.harvest.harvester.HarvesterUtil;
 import org.fao.geonet.kernel.harvest.harvester.UUIDMapper;
 import org.fao.geonet.kernel.search.IndexingMode;
 import org.fao.geonet.kernel.search.submission.DirectIndexSubmitter;
@@ -189,6 +190,12 @@ public class Aligner extends AbstractAligner<GeonetParams> {
             return null;
         }
 
+        List<MetadataValidation> validations = HarvesterUtil.validateOrRejectMetadata(context, md, schema, params, result);
+        if (validations == null) {
+            log.info("Ignoring invalid metadata: " + remoteId);
+            return null;
+        }
+
         //
         //  insert metadata
         //
@@ -223,6 +230,8 @@ public class Aligner extends AbstractAligner<GeonetParams> {
         result.addedMetadata++;
 
         addPrivileges(id);
+
+        HarvesterUtil.storeValidationStatus(context, metadata.getId(), validations);
 
         return id;
     }
@@ -290,13 +299,22 @@ public class Aligner extends AbstractAligner<GeonetParams> {
             if (md == null) {
                 log.warning("  - Cannot get metadata (possibly bad XML) with remote id=" + remoteId);
             } else {
+                List<MetadataValidation> validations = HarvesterUtil.validateOrRejectMetadata(
+                    context, md, dataMan.autodetectSchema(md), params, result);
+                if (validations == null) {
+                    log.info("Ignoring invalid metadata: " + remoteId);
+                    return;
+                }
+
                 //
                 // update metadata
                 //
                 boolean validate = false;
                 boolean ufo = false;
                 String language = context.getLanguage();
-                metadataManager.updateMetadata(context, id, md, validate, ufo, language, changeDate, false, IndexingMode.none);
+                AbstractMetadata metadata = metadataManager.updateMetadata(context, id, md, validate, ufo, language, changeDate, false, IndexingMode.none);
+
+                HarvesterUtil.storeValidationStatus(context, metadata.getId(), validations);
 
                 result.updatedMetadata++;
             }
@@ -355,8 +373,7 @@ public class Aligner extends AbstractAligner<GeonetParams> {
     }
 
     /**
-     * Retrieves remote metadata. If validation is requested and the metadata does not validate,
-     * returns null.
+     * Retrieves remote metadata.
      */
     private Element getRemoteMetadata(XmlRequest req, String id) throws Exception {
         req.setAddress(params.getServletPath() + "/srv/en/" + Geonet.Service.XML_METADATA_GET);
@@ -370,20 +387,7 @@ public class Aligner extends AbstractAligner<GeonetParams> {
             if (info != null)
                 info.detach();
 
-            try {
-                Integer groupIdVal = null;
-                if (StringUtils.isNotEmpty(params.getOwnerIdGroup())) {
-                    groupIdVal = getGroupOwner();
-                }
-
-                params.getValidate().validate(dataMan, context, md, groupIdVal);
-                return (Element) md.detach();
-            } catch (Exception e) {
-                log.info("Ignoring invalid metadata: " + id);
-                result.doesNotValidate++;
-            }
-
-            return md;
+            return (Element) md.detach();
         } catch (Exception e) {
             log.warning("Cannot retrieve remote metadata with id:" + id);
             log.warning(" (C) Error is : " + e.getMessage());

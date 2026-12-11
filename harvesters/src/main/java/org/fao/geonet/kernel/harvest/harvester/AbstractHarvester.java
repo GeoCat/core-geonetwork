@@ -1,5 +1,5 @@
 //=============================================================================
-//===	Copyright (C) 2001-2025 Food and Agriculture Organization of the
+//===	Copyright (C) 2001-2026 Food and Agriculture Organization of the
 //===	United Nations (FAO-UN), United Nations World Food Programme (WFP)
 //===	and United Nations Environment Programme (UNEP)
 //===
@@ -1035,6 +1035,7 @@ public abstract class AbstractHarvester<T extends HarvestResult, P extends Abstr
             add(res, "datasetUuidExist", result.datasetUuidExist);
             add(res, "privilegesAppendedOnExistingRecord", result.privilegesAppendedOnExistingRecord);
             add(res, "doesNotValidate", result.doesNotValidate);
+            add(res, "invalidMetadata", result.invalidMetadata);
             add(res, "xpathFilterExcluded", result.xpathFilterExcluded);
             add(res, "duplicatedResource", result.duplicatedResource);
             add(res, "fragmentsMatched", result.fragmentsMatched);

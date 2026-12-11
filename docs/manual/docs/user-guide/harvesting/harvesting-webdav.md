@@ -29,10 +29,11 @@ Providing the following information:
     
         It could be composed of parameter which will be sent to XSL transformation using the following syntax: `anonymizer?protocol=MYLOCALNETWORK:FILEPATH&email=gis@organisation.org&thesaurus=MYORGONLYTHEASURUS`
     
-    -   *Validate records before import*: Defines the criteria to reject metadata that is invalid according to XML structure (XSD) and validation rules (schematron).
+    -   *Validate records before import*: Defines the criteria to reject metadata that is invalid according to XML structure (XSD) and validation rules (schematron). See [Validation of harvested records](index.md#validation-of-harvested-records).
         -   Accept all metadata without validation.
-        -   Accept metadata that are XSD valid.
-        -   Accept metadata that are XSD and schematron valid.
+        -   Validate and accept metadata that are XSD valid.
+        -   Validate and accept metadata that are XSD and schematron valid.
+        -   Validate and accept all metadata: invalid records are not rejected, and their validation status is stored.
     -   *Category*: (Optional) A GeoNetwork category to assign to each metadata record.
     
 -   **Privileges** - Assign privileges to harvested metadata.

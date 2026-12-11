@@ -67,6 +67,7 @@ import java.util.*;
 import static org.fao.geonet.domain.Localized.translationXmlToLangMap;
 
 public class Importer {
+    private static final String RECORD_EXISTS = "Record already exists. Change the import mode to overwrite or generating a new UUID.";
     /**
      * Private constructor to avoid instantiate the class.
      */
@@ -90,6 +91,18 @@ public class Importer {
             validate, assign, context, mefFile);
     }
 
+    /**
+     * Validates a record before it is stored, after the XSL transformation.
+     */
+    @FunctionalInterface
+    public interface RecordValidator {
+        /**
+         * @return the validation rows to save once the record is stored
+         * @throws Exception to reject the record: the import of the file stops
+         */
+        List<MetadataValidation> validate(String schema, Element metadata) throws Exception;
+    }
+
     public static List<String> doImport(String fileType, final MEFLib.UuidAction uuidAction, final String style, final String source,
                                         final MetadataType isTemplateParam, final String[] category, final String groupId, final boolean validate, final boolean assign,
                                         final ServiceContext context, final Path mefFile) throws Exception {
@@ -104,6 +117,20 @@ public class Importer {
     public static List<String> doImport(String fileType, final MEFLib.UuidAction uuidAction, final String style, final String source,
                                         final MetadataType isTemplateParam, final String[] category, final String groupId, final boolean validate, final boolean assign,
                                         final ServiceContext context, final Path mefFile, final List<String> importedIds) throws Exception {
+        return doImport(fileType, uuidAction, style, source, isTemplateParam, category, groupId, validate, assign, context, mefFile,
+            importedIds, null);
+    }
+
+    /**
+     * Same as above, with a record validator.
+     *
+     * @param recordValidator if not null, validates each record instead of {@code validate}, and its rows are saved
+     *                        once the record is stored
+     */
+    public static List<String> doImport(String fileType, final MEFLib.UuidAction uuidAction, final String style, final String source,
+                                        final MetadataType isTemplateParam, final String[] category, final String groupId, final boolean validate, final boolean assign,
+                                        final ServiceContext context, final Path mefFile, final List<String> importedIds,
+                                        final RecordValidator recordValidator) throws Exception {
         ApplicationContext applicationContext = ApplicationContextHolder.get();
         final IMetadataSchemaUtils metadataSchemaUtils = applicationContext.getBean(IMetadataSchemaUtils.class);
         final IMetadataUtils metadataUtils = applicationContext.getBean(IMetadataUtils.class);
@@ -369,7 +396,15 @@ public class Importer {
                     }
                 }
 
-                if (validate) {
+                // Harvesters: a record that cannot be imported because it exists is not validated (#9432).
+                if (recordValidator != null && uuidAction == MEFLib.UuidAction.NOTHING && StringUtils.isNotBlank(uuid) && metadataUtils.existsMetadataUuid(uuid)) {
+                    throw new UnAuthorizedException(RECORD_EXISTS, null);
+                }
+
+                final List<MetadataValidation> validationRows =
+                    recordValidator == null ? null : recordValidator.validate(schema, metadata);
+
+                if (validate && recordValidator == null) {
                     Integer groupIdVal = null;
                     if (org.apache.commons.lang.StringUtils.isNotEmpty(groupId)) {
                         groupIdVal = Integer.parseInt(groupId);
@@ -459,7 +494,9 @@ public class Importer {
                     }
                 });
 
-                if (validate) {
+                if (validationRows != null) {
+                    metadataValidator.saveValidationStatus(iMetadataId, validationRows);
+                } else if (validate) {
                     AbstractMetadata md = metadataUtils.findOne(iMetadataId);
 
                     if (md != null) {
@@ -567,7 +604,7 @@ public class Importer {
 
         String metadataId = "";
         if (metadataExist && uuidAction == MEFLib.UuidAction.NOTHING) {
-            throw new UnAuthorizedException("Record already exists. Change the import mode to overwrite or generating a new UUID.", null);
+            throw new UnAuthorizedException(RECORD_EXISTS, null);
         } else if (metadataExist && uuidAction == MEFLib.UuidAction.OVERWRITE) {
             String recordToUpdateId = metadataUtils.getMetadataId(uuid);
 
